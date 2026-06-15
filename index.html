@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BaoHost Documentation Hub</title>
+    <style>
+        :root {
+            --bg-main: #0a0a0c;
+            --bg-card: #121216;
+            --bg-input: #1a1a22;
+            --text-bright: #ffffff;
+            --text-muted: #a0a0b0;
+            --accent-red: #ff3344;
+            --accent-red-hover: #ff5566;
+            --border-color: #262630;
+            --discord-blurple: #5865F2;
+            --discord-hover: #4752C4;
+            --font-stack: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            
+            /* Enhanced Animation Timing Variables */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --transition-smooth: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-main);
+            color: var(--text-muted);
+            font-family: var(--font-stack);
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Top Bar Interface for Mobile Layouts */
+        .mobile-header {
+            display: none;
+            width: 100%;
+            height: 60px;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 150;
+            padding: 0 1.25rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-toggle-btn {
+            background: var(--bg-input);
+            color: var(--text-bright);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color var(--transition-smooth);
+        }
+
+        .menu-toggle-btn:hover {
+            background-color: var(--border-color);
+        }
+
+        /* Responsive Left Sidebar Frame */
+        aside {
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            width: 280px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform var(--ease-out-expo) 0.4s;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-box {
+            background: var(--accent-red);
+            width: 12px;
+            height: 24px;
+            border-radius: 3px;
+            transform: skewX(-10deg);
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-bright);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span { color: var(--accent-red); }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item button {
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: none;
+            display: block;
+            color: var(--text-muted);
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background-color var(--transition-smooth), color var(--transition-smooth), padding-left var(--transition-smooth);
+        }
+
+        .nav-item button:hover, .nav-item.active button {
+            background-color: var(--bg-input);
+            color: var(--text-bright);
+            box-shadow: inset 4px 0 0 var(--accent-red);
+            padding-left: 1.25rem;
+        }
+
+        /* Workspace Framework Content Panel */
+        main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 3rem 2.5rem;
+            width: calc(100% - 280px);
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .search-wrapper {
+            position: relative;
+            margin-bottom: 3rem;
+            width: 100%;
+        }
+
+        .search-bar {
+            width: 100%;
+            background-color: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem 1.25rem 3.5rem;
+            font-size: 1.1rem;
+            color: var(--text-bright);
+            transition: border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent-red);
+            box-shadow: 0 0 25px rgba(255, 51, 68, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.35rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+            width: 100%;
+        }
+
+        .tab-content.active-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: elegantFadeIn 0.4s var(--ease-out-expo) forwards;
+        }
+
+        @keyframes elegantFadeIn { 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .doc-header {
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        .doc-category {
+            color: var(--accent-red);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .doc-title {
+            color: var(--text-bright);
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            word-wrap: break-word;
+        }
+
+        /* Card System Containers */
+        .timeline-container, .accordion-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .master-setup-card, .faq-card, .step-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 100%;
+            transition: border-color var(--transition-smooth), box-shadow var(--transition-smooth), transform var(--transition-smooth);
+            overflow: hidden;
+        }
+
+        .master-setup-card:hover, .faq-card:hover, .step-card:hover {
+            border-color: rgba(255, 51, 68, 0.35);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Dynamic Collapsible Trigger Interface */
+        .card-trigger {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 1.5rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            text-align: left;
+            cursor: pointer;
+            color: var(--text-bright);
+        }
+
+        .step-badge {
+            background-color: var(--bg-input);
+            color: var(--accent-red);
+            border: 1px solid var(--border-color);
+            font-weight: 700;
+            min-width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            transition: background-color var(--transition-smooth), color var(--transition-smooth);
+        }
+
+        .master-setup-card:hover .step-badge, .faq-card:hover .step-badge, .step-card:hover .step-badge {
+            background-color: var(--accent-red);
+            color: var(--text-bright);
+        }
+
+        .trigger-text {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-bright);
+        }
+
+        .chevron-icon {
+            color: var(--text-muted);
+            transition: transform 0.4s var(--ease-out-expo);
+            flex-shrink: 0;
+        }
+
+        /* Dynamic Height Transition Wrapper */
+        .card-body-wrapper {
+            height: 0;
+            overflow: hidden;
+            transition: height 0.4s var(--ease-out-expo);
+        }
+
+        /* Step Layout Structural Panels */
+        .master-body {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .internal-step {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.25rem;
+            display: flex;
+            gap: 1.25rem;
+            align-items: flex-start;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        /* Staggered Animations for inside expanded items */
+        .is-expanded .internal-step, 
+        .is-expanded .credit-user-card,
+        .is-expanded .faq-body,
+        .is-expanded .step-body {
+            animation: slideUpIn 0.4s var(--ease-out-expo) forwards;
+        }
+
+        .is-expanded .internal-step:nth-child(1) { animation-delay: 0.05s; }
+        .is-expanded .internal-step:nth-child(2) { animation-delay: 0.1s; }
+        .is-expanded .internal-step:nth-child(3) { animation-delay: 0.15s; }
+        .is-expanded .internal-step:nth-child(4) { animation-delay: 0.2s; }
+        .is-expanded .internal-step:nth-child(5) { animation-delay: 0.25s; }
+
+        @keyframes slideUpIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .internal-badge {
+            background-color: var(--bg-main);
+            color: var(--text-bright);
+            font-size: 0.85rem;
+            font-weight: 700;
+            min-width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .internal-content {
+            flex: 1;
+            color: var(--text-bright);
+            font-size: 1rem;
+            line-height: 1.6;
+            font-weight: 500;
+            min-width: 0;
+            word-wrap: break-word;
+        }
+
+        .internal-content ul {
+            list-style: none;
+            margin-top: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .internal-content ul li {
+            position: relative;
+            padding-left: 1.25rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .internal-content ul li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 5px;
+            height: 5px;
+            background-color: var(--accent-red);
+            border-radius: 50%;
+        }
+
+        .step-body, .faq-body {
+            padding: 0 1.5rem 1.5rem 5rem;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            font-weight: 500;
+            word-wrap: break-word;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 0 0.5rem;
+            line-height: 1.5;
+        }
+
+        .section-desc code, .faq-body code, .internal-content code {
+            background-color: var(--bg-input);
+            color: var(--text-bright);
+        }
+
+        .sub-heading {
+            color: var(--text-bright);
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 1.5rem 0 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Modular Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .info-grid-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .info-grid-card strong {
+            display: block;
+            color: var(--text-bright);
+            margin-bottom: 0.25rem;
+        }
+
+        /* Team Label Layout Components */
+        .step-credits {
+            margin-top: 1.5rem;
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-input);
+            border-left: 3px solid var(--accent-red);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--text-bright);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            width: fit-content;
+        }
+
+        .step-credits strong {
+            color: var(--accent-red);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* Discord Team Layout Grid */
+        .credits-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1.5rem;
+        }
+
+        .credit-user-card {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: transform var(--transition-smooth), border-color var(--transition-smooth), background-color var(--transition-smooth);
+        }
+
+        .credit-user-card:hover {
+            border-color: var(--discord-blurple);
+            background-color: rgba(88, 101, 242, 0.05);
+            transform: translateX(4px);
+        }
+
+        .user-identity {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .user-handle {
+            color: var(--text-bright);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .user-id-tag {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .discord-button {
+            background-color: var(--discord-blurple);
+            color: var(--text-bright);
+            border: none;
+            padding: 0.6rem 1.25rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: background-color var(--transition-smooth), transform var(--transition-smooth), box-shadow var(--transition-smooth);
+        }
+
+        .discord-button:hover {
+            background-color: var(--discord-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(88, 101, 242, 0.4);
+        }
+
+        .discord-button:active {
+            transform: translateY(0);
+        }
+
+        /* Card Active States */
+        .master-setup-card.is-expanded, .faq-card.is-expanded, .step-card.is-expanded {
+            border-color: var(--accent-red);
+            transform: translateY(0);
+        }
+
+        .master-setup-card.is-expanded .chevron-icon, .faq-card.is-expanded .chevron-icon, .step-card.is-expanded .chevron-icon {
+            transform: rotate(180deg);
+            color: var(--accent-red);
+        }
+
+        /* Technical Code Blocks Block */
+        .code-block-container {
+            position: relative;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        code {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bg-main);
+            color: var(--accent-red);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            word-break: break-all;
+        }
+
+        pre {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.25rem;
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        pre code {
+            background: none;
+            border: none;
+            color: #e2e8f0;
+            padding: 0;
+            word-break: normal;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color var(--transition-smooth), border-color var(--transition-smooth), background-color var(--transition-smooth);
+            z-index: 10;
+        }
+
+        .copy-btn:hover {
+            color: var(--text-bright);
+            border-color: var(--accent-red);
+            background-color: var(--bg-input);
+        }
+
+        /* Screen Dim Overlay overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 90;
+            opacity: 0;
+            transition: opacity var(--transition-smooth);
+            pointer-events: none;
+        }
+
+        .hidden { display: none !important; }
+        
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+            width: 100%;
+        }
+
+        /* Responsive Breakpoint Layout System */
+        @media (max-width: 1024px) {
+            aside { width: 250px; }
+            main { margin-left: 250px; width: calc(100% - 250px); padding: 2.5rem 1.5rem; }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-header { display: flex; }
+            
+            aside {
+                transform: translateX(-100%);
+                top: 60px;
+                z-index: 140;
+                width: 270px;
+                box-shadow: none;
+            }
+
+            aside.open {
+                transform: translateX(0);
+                box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+            }
+
+            .sidebar-overlay.open {
+                display: block;
+                opacity: 1;
+                pointer-events: auto;
+                top: 60px;
+            }
+
+            main {
+                margin-left: 0;
+                width: 100%;
+                padding: 5.5rem 1rem 2rem 1rem;
+            }
+
+            .doc-title { font-size: 1.75rem; }
+            .master-body { padding: 0 1rem 1rem 1rem; }
+            .internal-step { padding: 1rem; gap: 0.75rem; }
+            .step-body, .faq-body { padding-left: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <header class="mobile-header">
+        <div class="logo-container">
+            <div class="logo-box"></div>
+            <div class="logo-text">BAO<span>HOST</span></div>
+        </div>
+        <button class="menu-toggle-btn" id="menuToggle" aria-label="Toggle Navigation Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+    </header>
+
+    <div class="app-container">
+        <aside id="appSidebar">
+            <div class="logo-container" style="display: var(--display-desktop, flex);">
+                <div class="logo-box"></div>
+                <div class="logo-text">BAO<span>HOST</span></div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-menu-item nav-item active" data-target="bedrock-section"><button>Bedrock Help</button></li>
+                <li class="nav-menu-item nav-item" data-target="java-section"><button>Java Help</button></li>
+                <li class="nav-menu-item nav-item" data-target="global-section"><button>Global System</button></li>
+                <li class="nav-menu-item nav-item" data-target="faq-section"><button>FAQ</button></li>
+                <li class="nav-menu-item nav-item" data-target="team-section"><button>Team</button></li>
+            </ul>
+        </aside>
+
+        <main>
+            <div class="search-wrapper">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="docSearch" class="search-bar" placeholder="Search across docs... (e.g., 'whitelist', 'geyser', 'limit')">
+            </div>
+
+            <div id="bedrock-section" class="tab-content active-content search-scope">
+                <div class="doc-header">
+                    <div class="doc-category">Minecraft Setup</div>
+                    <h1 class="doc-title">Bedrock Edition Server Documentation</h1>
+                </div>
+                
+                <div class="timeline-container">
+                    <div class="master-setup-card" data-keywords="how to add addon installation guide setup behavior pack resource pack bedrock manifest json world packs config 1-16 steps complete bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">#</div>
+                            <span class="trigger-text">Guide: Steps to Add a Minecraft Addon to a BAO Server</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="master-body">
+                                <div class="internal-step"><div class="internal-badge">1</div><div class="internal-content">Open world folder.</div></div>
+                                <div class="internal-step">
+                                    <div class="internal-badge">2</div>
+                                    <div class="internal-content">
+                                        Create these two folders if they do not already exist:
+                                        <ul>
+                                            <li><code>world</code> &rarr; <code>bedrock level</code> &rarr; <code>behavior_packs</code></li>
+                                            <li><code>world</code> &rarr; <code>bedrock level</code> &rarr; <code>resource_packs</code></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="internal-step"><div class="internal-badge">3</div><div class="internal-content">Open both folders.</div></div>
+                                <div class="internal-step"><div class="internal-badge">4</div><div class="internal-content">Inside each folder, create another folder with any name you want.</div></div>
+                                <div class="internal-step">
+                                    <div class="internal-badge">5</div>
+                                    <div class="internal-content">
+                                        Upload the addon (<code>.mcaddon</code> or archive file) into the correct folder:
+                                        <ul>
+                                            <li><code>bedrock level</code> &rarr; <code>behavior_packs</code></li>
+                                            <li><code>bedrock level</code> &rarr; <code>resource_packs</code></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="internal-step"><div class="internal-badge">6</div><div class="internal-content">unarchive the addon.</div></div>
+                                <div class="internal-step">
+                                    <div class="internal-badge">7</div>
+                                    <div class="internal-content">
+                                        After extracting:
+                                        <ul>
+                                            <li>If you are inside <code>behavior_packs</code>, delete the extra resource_pack folder and the uploaded <code>.mcaddon</code> file.</li>
+                                            <li>If you are inside <code>resource_packs</code>, delete the extra behavior_pack folder and the uploaded <code>.mcaddon</code> file.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="internal-step"><div class="internal-badge">8</div><div class="internal-content">Open the extracted addon folder.</div></div>
+                                <div class="internal-step"><div class="internal-badge">9</div><div class="internal-content">Open the <code>manifest.json</code> file.</div></div>
+                                <div class="internal-step"><div class="internal-badge">10</div><div class="internal-content">Copy the UUID and the version number.</div></div>
+                                <div class="internal-step"><div class="internal-badge">11</div><div class="internal-content">Go back to the main world folder.</div></div>
+                                <div class="internal-step">
+                                    <div class="internal-badge">12</div>
+                                    <div class="internal-content">
+                                        Create these files if they do not exist:
+                                        <ul>
+                                            <li><code>world_behavior_packs.json</code></li>
+                                            <li><code>world_resource_packs.json</code></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="internal-step">
+                                    <div class="internal-badge">13</div>
+                                    <div class="internal-content">
+                                        Open the correct JSON file and paste this:
+                                        <div class="code-block-container">
+                                            <button class="copy-btn">Copy</button>
+<pre><code>[
+  {
+    "pack_id": "PASTE-UUID-HERE",
+    "version": [1, 0, 0]
+  }
+]</code></pre>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="internal-step"><div class="internal-badge">14</div><div class="internal-content">Replace <code>"PASTE-UUID-HERE"</code> and <code>[1, 0, 0]</code> with the actual asset details from your <code>manifest.json</code>.</div></div>
+                                <div class="internal-step"><div class="internal-badge">15</div><div class="internal-content">If the addon also has a resource pack, repeat the same process inside <code>resource_packs</code> and <code>world_resource_packs.json</code>.</div></div>
+                                <div class="internal-step" style="border-left: 4px solid var(--accent-red); background-color: rgba(255,51,68,0.05);">
+                                    <div class="internal-badge" style="background-color: var(--accent-red); color: var(--text-bright);">16</div>
+                                    <div class="internal-content" style="font-weight: 700; color: var(--text-bright);">Save everything and restart your BAO Minecraft server.</div>
+                                </div>
+                                <div class="step-credits">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <span>Created By: <strong>Team</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="master-setup-card" data-keywords="how to add server icon multiplayer list graphic metadata artwork png 64x64 folder dashboard files panel server-icon java bedrock bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">★</div>
+                            <span class="trigger-text">Guide: Setting Up a Custom Server Icon</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="master-body">
+                                <div class="internal-step"><div class="internal-badge">1</div><div class="internal-content">Resize your desired image to exactly <strong>64x64 pixels</strong> and save it format extension <code>.png</code>.</div></div>
+                                <div class="internal-step"><div class="internal-badge">2</div><div class="internal-content">Change the name of your file to exactly: <code>server-icon.png</code></div></div>
+                                <div class="internal-step"><div class="internal-badge">3</div><div class="internal-content">Access your server workspace via the BaoHost control panel and open the <strong>Files</strong> tab.</div></div>
+                                <div class="internal-step"><div class="internal-badge">4</div><div class="internal-content">Upload your prepared <code>server-icon.png</code> directly to the primary root folder of your directory.</div></div>
+                                <div class="internal-step" style="border-left: 4px solid var(--accent-red); background-color: rgba(255,51,68,0.05);"><div class="internal-badge" style="background-color: var(--accent-red); color: var(--text-bright);">5</div><div class="internal-content" style="font-weight: 700; color: var(--text-bright);">Perform a server restart cycle to update your icon image.</div></div>
+                                <div class="step-credits">
+                                    <span>Created By: <strong>Team</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="master-setup-card" data-keywords="granting operator op permissions bedrock edition gamertag console commands active remove deop bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">⚙</div>
+                            <span class="trigger-text">Guide: Granting Operator (OP) Permissions — Bedrock</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="master-body">
+                                <div class="internal-step"><div class="internal-badge">1</div><div class="internal-content">Open your server console from the BaoHost panel.</div></div>
+                                <div class="internal-step">
+                                    <div class="internal-badge">2</div>
+                                    <div class="internal-content">
+                                        Enter the command: <code>op PlayerName</code> (Replace with exact Bedrock gamertag).
+                                    </div>
+                                </div>
+                                <div class="internal-step"><div class="internal-badge">3</div><div class="internal-content">Press Enter. The player will now have operator privileges.</div></div>
+                                <div class="sub-heading">Removing Operator Permissions:</div>
+                                <div class="internal-step"><div class="internal-badge">!</div><div class="internal-content">To remove operator privileges, run: <code>deop PlayerName</code></div></div>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="java-section" class="tab-content search-scope">
+                <div class="doc-header">
+                    <div class="doc-category">Engine Support</div>
+                    <h1 class="doc-title">Java Edition Server Support</h1>
+                </div>
+
+                <div class="timeline-container">
+                    <div class="master-setup-card" data-keywords="setting up geyser and floodgate bedrock players connect java server account plugin configuration config clone-remote-port viaversion viabackwards crossplay bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">🔌</div>
+                            <span class="trigger-text">Guide: Setting Up Geyser and Floodgate (Java Crossplay)</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="master-body">
+                                <p class="section-desc">Geyser allows Bedrock Edition players to connect to your Java Edition server, while Floodgate enables them to join without needing a Java account.</p>
+                                
+                                <div class="sub-heading">Installing Geyser:</div>
+                                <div class="internal-step"><div class="internal-badge">1</div><div class="internal-content">Open the <strong>Plugins</strong> section of your server panel.</div></div>
+                                <div class="internal-step"><div class="internal-badge">2</div><div class="internal-content">Search for <strong>Geyser</strong> and install it, or upload it to your server's <code>plugins</code> folder manually.</div></div>
+                                <div class="internal-step"><div class="internal-badge">3</div><div class="internal-content">Restart the server to generate the configuration files.</div></div>
+                                <div class="internal-step"><div class="internal-badge">4</div><div class="internal-content">Open <code>plugins/Geyser-Spigot/config.yml</code> inside your files tab.</div></div>
+                                <div class="internal-step"><div class="internal-badge">5</div><div class="internal-content">Find the setting <code>clone-remote-port</code> and change its value to <code>true</code>.</div></div>
+                                <div class="internal-step"><div class="internal-badge">6</div><div class="internal-content">Save the file and restart your server. <br><small style="color: var(--text-muted)">Note: For legacy client version support, you can also install ViaVersion and ViaBackwards.</small></div></div>
+
+                                <div class="sub-heading">Installing Floodgate:</div>
+                                <div class="internal-step"><div class="internal-badge">1</div><div class="internal-content">Download Floodgate from the official website, or install it directly through the Plugins panel directory.</div></div>
+                                <div class="internal-step"><div class="internal-badge">2</div><div class="internal-content">Place the file in your server's <code>plugins</code> folder.</div></div>
+                                <div class="internal-step" style="border-left: 4px solid var(--accent-red); background-color: rgba(255,51,68,0.05);">
+                                    <div class="internal-badge">3</div>
+                                    <div class="internal-content" style="font-weight: 700; color: var(--text-bright);">Restart the server. Bedrock players can now connect natively using your primary Java IP and Port values.</div>
+                                </div>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="master-setup-card" data-keywords="granting operator op permissions java edition username console commands active remove deop bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">⚙</div>
+                            <span class="trigger-text">Guide: Granting Operator (OP) Permissions — Java</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="master-body">
+                                <div class="internal-step"><div class="internal-badge">1</div><div class="internal-content">Open your server console from the BaoHost panel.</div></div>
+                                <div class="internal-step"><div class="internal-badge">2</div><div class="internal-content">Enter the following command: <code>op PlayerName</code> (Replace with exact username).</div></div>
+                                <div class="internal-step"><div class="internal-badge">3</div><div class="internal-content">Press Enter. The player will instantly receive operator privileges.</div></div>
+                                <div class="sub-heading">Removing Operator Permissions:</div>
+                                <div class="internal-step"><div class="internal-badge">!</div><div class="internal-content">To revoke privileges, input the following terminal code: <code>deop PlayerName</code></div></div>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="global-section" class="tab-content search-scope">
+                <div class="doc-header">
+                    <div class="doc-category">Global Architecture</div>
+                    <h1 class="doc-title">Global Services &amp; Parameters</h1>
+                </div>
+                
+                <div class="timeline-container">
+                    <div class="master-setup-card" data-keywords="how to whitelist players enabling access secure security server.properties commands active toggle add list remove reload bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">🔒</div>
+                            <span class="trigger-text">Guide: How to Whitelist Players (Server Access Access Protection)</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="master-body">
+                                <p class="section-desc">Whitelisting allows only approved players to join your server, helping you keep access restricted to trusted users.</p>
+                                <div class="sub-heading">Enabling the Whitelist Infrastructure:</div>
+                                <div class="internal-step"><div class="internal-badge">1</div><div class="internal-content">Open the <strong>Files</strong> tab in your server panel.</div></div>
+                                <div class="internal-step"><div class="internal-badge">2</div><div class="internal-content">Locate and open the <code>server.properties</code> configuration sheet file.</div></div>
+                                <div class="internal-step"><div class="internal-badge">3</div><div class="internal-content">Set the parameter property value: <code>white-list=true</code>. <br><small style="color:var(--text-muted);">Optional stricter enforcement on selective platforms: <code>enforce-whitelist=true</code></small></div></div>
+                                <div class="internal-step"><div class="internal-badge">4</div><div class="internal-content">Save your configuration changes and run a server restart sequence.</div></div>
+
+                                <div class="sub-heading">Adding Players to the Whitelist:</div>
+                                <div class="internal-step"><div class="internal-badge">1</div><div class="internal-content">Open the server terminal <strong>Console</strong> module.</div></div>
+                                <div class="internal-step"><div class="internal-badge">2</div><div class="internal-content">Execute the command string: <code>whitelist add PlayerName</code> (Replace with the target player username).</div></div>
+                                
+                                <div class="sub-heading">Useful Whitelist Commands:</div>
+                                <div class="info-grid">
+                                    <div class="info-grid-card"><strong>Remove a Player</strong><code>whitelist remove Username</code></div>
+                                    <div class="info-grid-card"><strong>View List</strong><code>whitelist list</code></div>
+                                    <div class="info-grid-card"><strong>Reload Live Profiles</strong><code>whitelist reload</code></div>
+                                </div>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="master-setup-card" data-keywords="uploading files larger than 1 gb panel size limit external file hosting service direct download link url upload from url drive dropbox github bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">📦</div>
+                            <span class="trigger-text">Guide: Uploading Files Larger Than 1 GB (External Ingestion)</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="master-body">
+                                <p class="section-desc">The panel's built-in file uploader has a size limit. If your file is larger than 1 GB, you can upload it to an external hosting service and import it directly using a download link.</p>
+                                <div class="internal-step"><div class="internal-badge">1</div><div class="internal-content">Upload your target archive file onto a direct repository framework (e.g., Google Drive sharing node, Dropbox raw file host, or GitHub Releases asset stream).</div></div>
+                                <div class="internal-step"><div class="internal-badge">2</div><div class="internal-content">Ensure the cloud asset settings are marked as fully public/accessible.</div></div>
+                                <div class="internal-step"><div class="internal-badge">3</div><div class="internal-content">Access your BaoHost management board and open the <strong>Files</strong> pathing window directory.</div></div>
+                                <div class="internal-step"><div class="internal-badge">4</div><div class="internal-content">Click the <strong>Upload from URL</strong> action panel option button asset.</div></div>
+                                <div class="internal-step"><div class="internal-badge">5</div><div class="internal-content">Paste your functional direct URL raw download link line, confirm the module popup interface, and allow the background engine tasks to save the content.</div></div>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-card" data-keywords="viewing your server resource limits check ram cpu disk space allocated three-dot menu my limitations plan bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">📊</div>
+                            <span class="trigger-text">Information: Viewing Your Server Resource Limits</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="step-body">
+                                You can check your server's allocated resources, including RAM, CPU, and disk space, directly from the BaoHost panel.
+                                <h4 style="color:var(--text-bright); margin: 1rem 0 0.5rem 0;">Steps to View Allocation:</h4>
+                                1. Log in to your BaoHost profile dashboard panel.<br>
+                                2. Locate and click the three-dot operational menu icon (⋮).<br>
+                                3. Choose the option labeled <strong>My Limitations</strong> to populate a live readout screen highlighting your total runtime capabilities.
+                                <br>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-card" data-keywords="preventing server hibernation inactivity performance conservation empty empty server online connect auto wakeup startup bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">💤</div>
+                            <span class="trigger-text">Information: Preventing Server Hibernation</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="step-body">
+                                BaoHost automatically places inactive environments into a temporary state of hibernation when zero connections are active online to optimize shared node core speeds.
+                                <ul style="margin: 0.75rem 0; padding-left: 1.25rem; list-style-type: square;">
+                                    <li><strong>Maintain Player Activity:</strong> The hibernation module will not execute if at least one active game character remains inside your instance.</li>
+                                    <li><strong>Panel Wake Cycles:</strong> Opening and interacting with your personal web command layout environment can instantly wake or preserve active engine runtime layers.</li>
+                                    <li><strong>Automatic Boot on Connection:</strong> If a player attempts to re-establish connection while the environment is sleeping, a normal initialization layout cycle activates seamlessly.</li>
+                                </ul>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-card" data-keywords="global account suspensions team remove restrictions modify statuses status support team bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">✖</div>
+                            <span class="trigger-text">Information: Account Suspensions</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="step-body">
+                                We're sorry to hear that your account has been suspended. Please note that the support team does not have access to account-specific suspension details and cannot view the reason for the suspension, remove restrictions, or modify account statuses.
+                                <br>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-card" data-keywords="global server locations deployment timelines regions estimated dates decisions internal advance bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">🌐</div>
+                            <span class="trigger-text">Information: Server Locations &amp; Deployment Timelines</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="step-body">
+                                At this time, we do not have any information regarding upcoming server locations, new regions, or estimated deployment dates. These decisions are handled internally and are not communicated to the support team in advance.
+                                <br>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="faq-section" class="tab-content search-scope">
+                <div class="doc-header">
+                    <div class="doc-category">Troubleshooting</div>
+                    <h1 class="doc-title">Frequently Asked Questions</h1>
+                </div>
+                <div class="accordion-container">
+                    <div class="faq-card" data-keywords="website blocked by cloudflare block challenge page browser cache cookies network mobile data regional ip-level outside control bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">Q</div>
+                            <span class="trigger-text">Why am I seeing a website blocked by Cloudflare challenge page?</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="faq-body">
+                                Some users may encounter a Cloudflare block or challenge page when trying to access BaoHost. We currently do not have specific information on why this occurs for certain users or regions.
+                                <h4 style="color:var(--text-bright); margin: 0.75rem 0 0.25rem 0;">Things to try:</h4>
+                                1. Try accessing the site from a different browser or in a private/incognito window.<br>
+                                2. Clear your browser cache and cookies, then try again.<br>
+                                3. Try a different network (e.g., switch from Wi-Fi to mobile data, or vice versa).<br>
+                                <small style="display:block; margin-top:0.5rem; color: var(--text-muted)">If the block persists, it may be a regional or IP-level Cloudflare challenge. Unfortunately this is outside our control.</small>
+                                <br>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-card" data-keywords="if i got suspended or denied can i appeal suspension banned access appeal support helper bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">Q</div>
+                            <span class="trigger-text">If I got suspended or denied can I appeal?</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="faq-body">
+                                No, We can't help about you being suspended.
+                                <br>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-card" data-keywords="what is bao baohost host description platform information value premium best hosting ever bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">Q</div>
+                            <span class="trigger-text">What is bao?</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="faq-body">
+                                BAO is the best hosting ever.
+                                <br>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-card" data-keywords="why is my addon behavior pack not loading loaded formatting syntax error crashing syntax bugs broken bao">
+                        <button class="card-trigger">
+                            <div class="step-badge">Q</div>
+                            <span class="trigger-text">Why is my addon not loading on the Bedrock server?</span>
+                            <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="card-body-wrapper">
+                            <div class="faq-body">
+                                Double check that your format arrays, trailing values, and structural syntax marks within <code>world_behavior_packs.json</code> match up without any typos. Tiny script bugs or trailing commas will block proper parsing engine execution.
+                                <br>
+                                <div class="step-credits"><span>Created By: <strong>Team</strong></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="team-section" class="tab-content search-scope">
+                <div class="doc-header">
+                    <div class="doc-category">Registry</div>
+                    <h1 class="doc-title">Team Profiles</h1>
+                </div>
+                <div class="step-card" data-keywords="team infrastructure development design deployment authorization ownership rights built created engine code discord button profile handles onami yoboiesteward 9l6e emman_sup okonomiyaki bao">
+                    <button class="card-trigger">
+                        <div class="step-badge">👥</div>
+                        <span class="trigger-text">Infrastructure Deployment Core Contributors</span>
+                        <svg class="chevron-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="card-body-wrapper">
+                        <div class="credits-list-container">
+                            
+                            <div class="credit-user-card" style="animation-delay: 0.05s;">
+                                <div class="user-identity">
+                                    <span class="user-handle">_.onami</span>
+                                    <span class="user-id-tag">ID: 1513901428861567160</span>
+                                </div>
+                                <a href="https://discord.com/users/1513901428861567160" target="_blank" class="discord-button">
+                                    <svg width="16" height="16" viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.73-10.93,68.6,68.6,0,0,1-10.64-5.12c.91-.67,1.81-1.37,2.65-2.1a75.22,75.22,0,0,0,72.82,0c.84.73,1.74,1.43,2.65,2.1a68.86,68.86,0,0,1-10.64,5.12,74.74,74.74,0,0,0,6.73,10.93,105.54,105.54,0,0,0,31.05-18.83C129.92,50.7,123.75,27.88,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.94,46,53.81,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.18,46,96.05,53,91,65.69,84.69,65.69Z"/></svg>
+                                    View Profile
+                                </a>
+                            </div>
+
+                            <div class="credit-user-card" style="animation-delay: 0.1s;">
+                                <div class="user-identity">
+                                    <span class="user-handle">yoboiesteward</span>
+                                    <span class="user-id-tag">ID: 1068712114488885298</span>
+                                </div>
+                                <a href="https://discord.com/users/1068712114488885298" target="_blank" class="discord-button">
+                                    <svg width="16" height="16" viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.73-10.93,68.6,68.6,0,0,1-10.64-5.12c.91-.67,1.81-1.37,2.65-2.1a75.22,75.22,0,0,0,72.82,0c.84.73,1.74,1.43,2.65,2.1a68.86,68.86,0,0,1-10.64,5.12,74.74,74.74,0,0,0,6.73,10.93,105.54,105.54,0,0,0,31.05-18.83C129.92,50.7,123.75,27.88,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.94,46,53.81,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.18,46,96.05,53,91,65.69,84.69,65.69Z"/></svg>
+                                    View Profile
+                                </a>
+                            </div>
+
+                            <div class="credit-user-card" style="animation-delay: 0.15s;">
+                                <div class="user-identity">
+                                    <span class="user-handle">9l6e</span>
+                                    <span class="user-id-tag">ID: 1442140486205833228</span>
+                                </div>
+                                <a href="https://discord.com/users/1442140486205833228" target="_blank" class="discord-button">
+                                    <svg width="16" height="16" viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.73-10.93,68.6,68.6,0,0,1-10.64-5.12c.91-.67,1.81-1.37,2.65-2.1a75.22,75.22,0,0,0,72.82,0c.84.73,1.74,1.43,2.65,2.1a68.86,68.86,0,0,1-10.64,5.12,74.74,74.74,0,0,0,6.73,10.93,105.54,105.54,0,0,0,31.05-18.83C129.92,50.7,123.75,27.88,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.94,46,53.81,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.18,46,96.05,53,91,65.69,84.69,65.69Z"/></svg>
+                                    View Profile
+                                </a>
+                            </div>
+
+                            <div class="credit-user-card" style="animation-delay: 0.2s;">
+                                <div class="user-identity">
+                                    <span class="user-handle">emman_sup</span>
+                                    <span class="user-id-tag">ID: 1442140486205833228</span>
+                                </div>
+                                <a href="https://discord.com/users/1442140486205833228" target="_blank" class="discord-button">
+                                    <svg width="16" height="16" viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.73-10.93,68.6,68.6,0,0,1-10.64-5.12c.91-.67,1.81-1.37,2.65-2.1a75.22,75.22,0,0,0,72.82,0c.84.73,1.74,1.43,2.65,2.1a68.86,68.86,0,0,1-10.64,5.12,74.74,74.74,0,0,0,6.73,10.93,105.54,105.54,0,0,0,31.05-18.83C129.92,50.7,123.75,27.88,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.94,46,53.81,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.18,46,96.05,53,91,65.69,84.69,65.69Z"/></svg>
+                                    View Profile
+                                </a>
+                            </div>
+
+                            <div class="credit-user-card" style="animation-delay: 0.25s;">
+                                <div class="user-identity">
+                                    <span class="user-handle">okonomiyaki_.</span>
+                                    <span class="user-id-tag">ID: 1021807058779115531</span>
+                                </div>
+                                <a href="https://discord.com/users/1021807058779115531" target="_blank" class="discord-button">
+                                    <svg width="16" height="16" viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.73-10.93,68.6,68.6,0,0,1-10.64-5.12c.91-.67,1.81-1.37,2.65-2.1a75.22,75.22,0,0,0,72.82,0c.84.73,1.74,1.43,2.65,2.1a68.86,68.86,0,0,1-10.64,5.12,74.74,74.74,0,0,0,6.73,10.93,105.54,105.54,0,0,0,31.05-18.83C129.92,50.7,123.75,27.88,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.94,46,53.81,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.18,46,96.05,53,91,65.69,84.69,65.69Z"/></svg>
+                                    View Profile
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="noResults" class="no-results hidden">
+                <h3 style="color: var(--text-bright); font-size: 1.25rem;">No technical records match criteria</h3>
+                <p style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.95rem;">Please modify your search inputs or adjust your current interface menu selection.</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('docSearch');
+            const navItems = document.querySelectorAll('.nav-menu-item');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const noResultsElement = document.getElementById('noResults');
+            
+            const menuToggle = document.getElementById('menuToggle');
+            const appSidebar = document.getElementById('appSidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            // Safe, smooth Dynamic Height Accordion Toggle Function
+            const toggleAccordionCard = (card, contentWrapper) => {
+                const isExpanded = card.classList.contains('is-expanded');
+                
+                if (isExpanded) {
+                    contentWrapper.style.height = contentWrapper.scrollHeight + 'px';
+                    contentWrapper.offsetHeight; // Force reflow step
+                    card.classList.remove('is-expanded');
+                    contentWrapper.style.height = '0px';
+                } else {
+                    card.classList.add('is-expanded');
+                    contentWrapper.style.height = contentWrapper.scrollHeight + 'px';
+                    
+                    const handleTransitionEnd = () => {
+                        if (card.classList.contains('is-expanded')) {
+                            contentWrapper.style.height = 'auto';
+                        }
+                        contentWrapper.removeEventListener('transitionend', handleTransitionEnd);
+                    };
+                    contentWrapper.addEventListener('transitionend', handleTransitionEnd);
+                }
+            };
+
+            const attachCollapsibleTriggers = () => {
+                const dynamicCards = document.querySelectorAll('.master-setup-card, .faq-card, .step-card');
+                
+                dynamicCards.forEach(card => {
+                    const triggerBtn = card.querySelector('.card-trigger');
+                    const contentWrapper = card.querySelector('.card-body-wrapper');
+                    
+                    const cleanTrigger = triggerBtn.cloneNode(true);
+                    triggerBtn.replaceWith(cleanTrigger);
+
+                    cleanTrigger.addEventListener('click', (e) => {
+                        if (e.target.closest('.copy-btn') || e.target.closest('.discord-button')) return;
+                        toggleAccordionCard(card, contentWrapper);
+                    });
+                });
+            };
+
+            // Header-integrated Navigation Toggle Control
+            const toggleSidebar = () => {
+                appSidebar.classList.toggle('open');
+                sidebarOverlay.classList.toggle('open');
+            };
+            
+            menuToggle.addEventListener('click', toggleSidebar);
+            sidebarOverlay.addEventListener('click', toggleSidebar);
+
+            // Tab Navigation Router Subsystem
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const targetTabId = item.getAttribute('data-target');
+                    
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active-content'));
+                    
+                    item.classList.add('active');
+                    const targetContent = document.getElementById(targetTabId);
+                    targetContent.classList.add('active-content');
+                    
+                    searchInput.value = '';
+                    filterDataEngine('');
+                    
+                    document.querySelectorAll('.master-setup-card, .faq-card, .step-card').forEach(c => {
+                        c.classList.remove('is-expanded');
+                        c.querySelector('.card-body-wrapper').style.height = '0px';
+                    });
+
+                    if(appSidebar.classList.contains('open')) {
+                        toggleSidebar();
+                    }
+                });
+            });
+
+            // Native Text Clipboard Control Link
+            document.body.addEventListener('click', (e) => {
+                const copyBtn = e.target.closest('.copy-btn');
+                if (!copyBtn) return;
+                
+                e.stopPropagation();
+                const targetCodeBlock = copyBtn.nextElementSibling.querySelector('code');
+                
+                if (targetCodeBlock) {
+                    navigator.clipboard.writeText(targetCodeBlock.innerText.trim()).then(() => {
+                        const defaultText = copyBtn.innerText;
+                        copyBtn.innerText = 'Copied!';
+                        copyBtn.style.borderColor = '#00ff66';
+                        setTimeout(() => {
+                            copyBtn.innerText = defaultText;
+                            copyBtn.style.borderColor = 'var(--border-color)';
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Clipboard write rejection: ', err);
+                    });
+                }
+            });
+
+            // Fast Text Array Search Filter
+            const filterDataEngine = (query) => {
+                const activeTab = document.querySelector('.tab-content.active-content');
+                if (!activeTab) return;
+                
+                const targetMatchCards = activeTab.querySelectorAll('.master-setup-card, .faq-card, .step-card');
+                const activeHeader = activeTab.querySelector('.doc-header');
+                let matchesFound = 0;
+
+                targetMatchCards.forEach(card => {
+                    const inlineText = card.innerText.toLowerCase();
+                    const metaKeywords = card.getAttribute('data-keywords') ? card.getAttribute('data-keywords').toLowerCase() : '';
+                    const contentWrapper = card.querySelector('.card-body-wrapper');
+                    
+                    if (query === '' || inlineText.includes(query) || metaKeywords.includes(query)) {
+                        card.classList.remove('hidden');
+                        matchesFound++;
+                        
+                        if (query !== '') {
+                            card.classList.add('is-expanded');
+                            contentWrapper.style.height = 'auto';
+                        } else {
+                            card.classList.remove('is-expanded');
+                            contentWrapper.style.height = '0px';
+                        }
+                    } else {
+                        card.classList.add('hidden');
+                        card.classList.remove('is-expanded');
+                        contentWrapper.style.height = '0px';
+                    }
+                });
+
+                if (matchesFound === 0 && query !== '') {
+                    noResultsElement.classList.remove('hidden');
+                    if(activeHeader) activeHeader.classList.add('hidden');
+                } else {
+                    noResultsElement.classList.add('hidden');
+                    if(activeHeader) activeHeader.classList.remove('hidden');
+                }
+            };
+
+            searchInput.addEventListener('input', (e) => {
+                const normalizedQuery = e.target.value.toLowerCase().trim();
+                filterDataEngine(normalizedQuery);
+            });
+
+            // Run Core Initialization Elements
+            attachCollapsibleTriggers();
+        });
+    </script>
+</body>
+</html>
